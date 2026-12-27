@@ -342,6 +342,9 @@ body{background:#1f0b0e!important;background-image:linear-gradient(45deg,#ffffff
 #gm .clrow{grid-template-columns:repeat(6,26px)!important;gap:12px 8px!important;justify-content:space-between}
 #gm .clb{width:26px;height:26px}
 #gm .av2.pic.lg{width:44px;height:44px}
+#bgfx{transition:none!important;transform:none!important;inset:0!important;contain:strict}
+#bgfx .fl{box-shadow:none!important}
+#bgfx .cl{will-change:transform}
 
 </style>
 <div class="wrap">
@@ -713,10 +716,10 @@ function fireworks(){
   const fx=document.createElement('div');fx.id='bgfx';gm.insertAdjacentElement('afterend',fx);
   if(reduce)return;
   const R=(a,b)=>a+Math.random()*(b-a);
-  for(let i=0;i<26;i++){const s=document.createElement('i');s.className='st';s.style.cssText=`left:${R(2,98)}%;top:${R(1,58)}%;animation-delay:${R(0,2.4)}s;animation-duration:${R(1.6,3.4)}s`;fx.appendChild(s)}
+  for(let i=0;i<10;i++){const s=document.createElement('i');s.className='st';s.style.cssText=`left:${R(2,98)}%;top:${R(1,58)}%;animation-delay:${R(0,2.4)}s;animation-duration:${R(1.6,3.4)}s`;fx.appendChild(s)}
   const cs='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 4" shape-rendering="crispEdges"><g fill="#8a3342"><rect x="2" y="0" width="6" height="1"/><rect x="0" y="1" width="12" height="1"/><rect x="1" y="2" width="10" height="1"/></g></svg>');
   [[16,70,'60s'],[34,110,'85s'],[50,90,'70s']].forEach(([t,w,d],i)=>{const c=document.createElement('i');c.className='cl';c.style.cssText=`top:${t}%;width:${w}px;height:${w/3}px;background-image:url("${cs}");animation-duration:${d};animation-delay:-${i*23}s`;fx.appendChild(c)});
-  for(let i=0;i<7;i++){const f=document.createElement('i');f.className='fl';f.style.cssText=`left:${R(5,95)}%;top:${R(62,92)}%;--dx:${R(-30,30)|0}px;animation-delay:${R(0,7)}s;animation-duration:${R(6,10)}s`;fx.appendChild(f)}
+  for(let i=0;i<3;i++){const f=document.createElement('i');f.className='fl';f.style.cssText=`left:${R(5,95)}%;top:${R(62,92)}%;--dx:${R(-30,30)|0}px;animation-delay:${R(0,7)}s;animation-duration:${R(6,10)}s`;fx.appendChild(f)}
   const shoot=()=>{if(gm.classList.contains('show')){const s=document.createElement('i');s.className='sh';s.style.cssText=`left:${R(55,95)}%;top:${R(2,22)}%`;fx.appendChild(s);setTimeout(()=>s.remove(),1100)}setTimeout(shoot,R(5000,11000))};
   setTimeout(shoot,3500);
   const cols=['#ffcb47','#ff7a59','#ffffff','#f15bb5','#4cc9f0'];
@@ -725,9 +728,6 @@ function fireworks(){
     for(let k=0;k<7;k++){const a=k/7*6.283,d=22+Math.random()*26,s=document.createElement('i');s.className='sp';
       s.style.cssText=`left:${x}px;top:${y}px;background:${cols[k%cols.length]};--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px`;fx.appendChild(s);setTimeout(()=>s.remove(),800)}
   },true);
-  let raf=0;const mv=e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const nx=e.clientX/innerWidth-.5,ny=e.clientY/innerHeight-.5;fx.style.setProperty('--tx',(-nx*14).toFixed(0)+'px');fx.style.setProperty('--ty',(-ny*8).toFixed(0)+'px')})};
-  addEventListener('pointermove',mv,{passive:true});
-  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;fx.style.setProperty('--tx',(-Math.max(-30,Math.min(30,e.gamma))/30*10).toFixed(0)+'px');fx.style.setProperty('--ty',(-Math.max(-30,Math.min(30,(e.beta||0)-45))/30*6).toFixed(0)+'px')},{passive:true});
 })();
 function runTimer(sec,onTick){clearInterval(tm);let l=sec*10;onTick(1);tm=setInterval(()=>{l--;onTick(Math.max(l,0)/(sec*10));if(l<=0)clearInterval(tm)},100)}
 function barCls(f){return f<.33?(f<.16?'bad':'warn'):''}
