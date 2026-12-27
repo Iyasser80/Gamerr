@@ -784,15 +784,18 @@ function sbRooms(url,key){
     const sb=window.supabase.createClient(url,key),id=Math.random().toString(36).slice(2,10);
     const ch=sb.channel(name,{config:{presence:{key:id}}});
     let mine={},subs=[],list=[];
-    const build=()=>{const st=ch.presenceState();return Object.keys(st).map(k=>{const arr=st[k]||[],m=arr[arr.length-1]||{},pr=Object.assign({},m);delete pr.presence_ref;return {peer:k,presence:pr,sameTab:k===id}})};
+    const build=()=>{const st=ch.presenceState(),out=[];let me=false;Object.keys(st).forEach(k=>{if(k===id){me=true;out.push({peer:k,presence:Object.assign({},mine),sameTab:true});return}const arr=st[k]||[],m=arr[arr.length-1]||{},pr=Object.assign({},m);delete pr.presence_ref;out.push({peer:k,presence:pr,sameTab:false})});if(!me&&Object.keys(mine).length)out.push({peer:id,presence:Object.assign({},mine),sameTab:true});return out};
+    let tmr=null,last=0;
+    const flush=()=>{tmr=null;last=Date.now();ch.track(Object.assign({},mine)).catch(()=>{})};
+    const sched=()=>{if(tmr)return;tmr=setTimeout(flush,Math.max(0,180-(Date.now()-last)))};
     const emit=()=>{list=build();subs.slice().forEach(f=>{try{f({peers:list})}catch(e){}})};
     ch.on('presence',{event:'sync'},emit);
     await new Promise((res,rej)=>{ch.subscribe(s=>{if(s==='SUBSCRIBED')res();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED')rej(new Error(s))})});
     return {
-      presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}await ch.track(mine)},
+      presence:async patch=>{for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}emit();sched()},
       onPeers:f=>{subs.push(f);return()=>{subs=subs.filter(x=>x!==f)}},
       peers:()=>list,
-      leave:async()=>{try{await ch.untrack();await sb.removeChannel(ch)}catch(e){}}
+      leave:async()=>{try{if(tmr)clearTimeout(tmr);await ch.untrack();await sb.removeChannel(ch)}catch(e){}}
     };
   }};
 }
